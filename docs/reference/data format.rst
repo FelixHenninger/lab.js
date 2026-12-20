@@ -36,15 +36,19 @@ The remaining columns reflect **participants' behaviour**:
 * ``response`` encodes the response chosen by the participant, or more specifically the **label** associated with this response.
 * ``correctResponse`` contains the **normative response**, if one is specified.
 * ``correct`` compares the previous two values, and indicates whether they match.
-* ``duration`` reflects the **time for which a component was active** (in milliseconds). If a timeout was set, this shows for how long a component was presented; if the component ended because the participant responded, it will measure the time from stimulus presentation to response.
+* ``duration`` records the **component interval** in milliseconds. For a response, lab.js computes the interval from the show or render timestamp to the response. For a timeout, lab.js can update the interval when the browser switches to the next component.
 * ``ended_on`` separates the **ways in which a component can end**: It might have been because a ``response`` was recorded, or that the component was terminated by a ``timeout``; less commonly, the component might have been ``skipped`` or ``aborted``. :js:class:`Sequences <flow.Sequence>`, :js:class:`loops <flow.Loop>` and other flow control components end when their content is ``completed``.
 
-We are meticulous about recording **timestamps** during the study, which as measured as milliseconds since the page load. They get their own columns:
+The study records **timestamps** in milliseconds relative to the browser page's time origin:
 
-* ``time_run`` when a component is presented
-* ``time_render`` records the frame at which information is shown
-* ``time_end`` when it ends. If a response was recorded, this reflects the time of the response as closely as possible (``duration`` is computed from the difference between this and ``time_run`` or ``time_render``, if available)
-* ``time_commit`` when the data was saved to the :js:class:`data store <data.Store>`
+* ``time_run`` records when the component starts running.
+* ``time_render`` records the browser frame used to render the component.
+* ``time_show`` records the frame callback after rendering, when available.
+* ``time_end`` records when the component ends. For a response, this reflects the browser's response timestamp.
+* ``time_switch`` records the frame used to switch away from the component, when available.
+* ``time_commit`` records when the data was saved to the :js:class:`data store <data.Store>`.
+
+These timestamps and ``duration`` describe the component's lifecycle in the browser. If a component plays audio, measure acoustic onset and exposure independently whenever your analysis requires knowing when sound reaches the participant or how long it lasts.
 
 Additional information
 ----------------------
