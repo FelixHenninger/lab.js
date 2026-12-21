@@ -106,7 +106,7 @@ The :js:class:`html.Screen` is a component of the experiment that changes the co
 Form
 ----
 
-A :js:class:`html.Form` is like the :js:class:`html.Screen` described above, in that it uses ``HTML`` to display information. However, it adds support for ``HTML`` forms. This means that it will automatically react to form submission, and save form contents when it ends.
+A :js:class:`html.Form` uses ``HTML`` to display information and collect responses. When the participant submits a valid form, lab.js saves its named fields to the component data.
 
 On a purely superficial level, a :js:class:`html.Form` is handled, and behaves, almost exactly like an :js:class:`html.Screen`: The :js:attr:`content <options.content>` option contains an HTML string which is rendered onscreen when the screen is shown. This is because a :js:class:`html.Form` builds upon, and extends, the :js:class:`html.Screen`. It merely handles ``HTML`` form tags somewhat more intelligently.
 
@@ -153,6 +153,19 @@ The above screen, inserted into an experiment, will display the form, and wait f
    The :js:class:`html.Form` differs from standard ``HTML`` forms (those that are sent to a server, which responds with a new page) in one important point: It does *not* save information about the ``<button>`` used to submit the ``<form>`` data. This is because the information is not made available within the page itself.
 
    If you are looking to capture a response to one of several buttons, we recommend using an :js:class:`html.Screen` instead, and defining a distinct :js:attr:`response <options.responses>` for clicks on every button.
+
+Saving draft answers at a time limit
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A timeout ends the form without submitting it. If your study collects what the participant has entered when time runs out, read the field before the screen is cleared. For example, for a field named ``answer``, add the following code under **Scripts** and select **end** in the Builder.
+
+.. code-block:: javascript
+
+  if (this.data.ended_on === 'timeout') {
+    this.data.answer = this.serialize().answer
+  }
+
+In a JavaScript experiment, put the same code inside ``screen.on('end', function () { ... })``. The saved row still has ``ended_on`` set to ``timeout``, so you can identify these answers separately from submitted responses.
 
 .. js:class:: html.Form([options])
 
